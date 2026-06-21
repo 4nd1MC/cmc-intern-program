@@ -4,24 +4,25 @@
 **Repository:** [cmc-intern-program](https://github.com/4nd1MC/cmc-intern-program)
 
 ---
+**Follow this repo:** https://github.com/dinhmanhtan/cmc-intern-program/tree/day3
 
 ## 📑 Các bài đã hoàn thành
 
-- [x] **Bài 1: Migrate sang Database (30 điểm)**
+- [x] **Bài 1: Migrate sang Database**
   - Chuyển đổi hoàn toàn từ in-memory sang PostgreSQL database.
   - Tự động áp dụng migrations khi khởi động Go server.
-- [x] **Bài 2: Mở rộng Scan API (25 điểm + Bonus 15 điểm)**
+- [x] **Bài 2: Mở rộng Scan API**
   - Tích hợp thêm các scanner mới: IP Geolocation/ASN, TCP connect Port scan (có worker pool và banner grab), SSL/TLS scan, và Technology detection.
   - Lưu trữ kết quả dạng cấu trúc JSONB trong bảng `scan_results`.
   - Kiểm tra điều kiện bảo mật (chỉ cho phép quét loopback IP `127.0.0.1` với cổng quét hoạt động).
-- [x] **Bài 3: Viết Unit Tests (20 điểm)**
+- [x] **Bài 3: Viết Unit Tests**
   - Viết unit test cho Scanner (DNS, Port) và Service (AssetService sử dụng MockStorage).
-- [x] **Bài 4: Tích hợp Frontend (20 điểm)**
+- [x] **Bài 4: Tích hợp Frontend**
   - Tích hợp hoàn toàn các tính năng quét mới vào dashboard React+Vite.
   - Xây dựng giao diện visualizer trực quan chi tiết cho từng loại kết quả quét.
-- [x] **Bài 5: CI/CD với GitHub Actions (25 điểm - Bonus 🌟)**
+- [x] **Bài 5: CI/CD với GitHub Actions**
   - Cấu hình pipeline tự động kiểm thử code mỗi khi push commit hoặc pull request.
-- [x] **Bài 6: Deploy với Docker Compose (15 điểm - Bonus 🌟)**
+- [x] **Bài 6: Deploy với Docker Compose**
   - Xây dựng tệp cấu hình `docker-compose.yml` triển khai cả stack gồm db, backend, frontend.
 
 ---
