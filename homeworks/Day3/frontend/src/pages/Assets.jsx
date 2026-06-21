@@ -30,6 +30,7 @@ function Assets() {
   const [formData, setFormData] = useState({
     name: "",
     type: "domain",
+    tagsInput: "",
   });
   const [error, setError] = useState("");
 
@@ -64,13 +65,21 @@ function Assets() {
     e.preventDefault();
     try {
       setError("");
+      const payload = {
+        name: formData.name,
+        type: formData.type,
+        status: formData.status,
+        tags: formData.tagsInput
+          ? formData.tagsInput.split(",").map((t) => t.trim()).filter(Boolean)
+          : [],
+      };
       if (editingAsset) {
-        await assetsAPI.update(editingAsset.id, formData);
+        await assetsAPI.update(editingAsset.id, payload);
       } else {
-        await assetsAPI.create(formData);
+        await assetsAPI.create(payload);
       }
       setShowModal(false);
-      setFormData({ name: "", type: "domain" });
+      setFormData({ name: "", type: "domain", tagsInput: "" });
       setEditingAsset(null);
       loadAssets();
     } catch (err) {
@@ -94,6 +103,7 @@ function Assets() {
       name: asset.name,
       type: asset.type,
       status: asset.status,
+      tagsInput: asset.tags ? asset.tags.join(", ") : "",
     });
     setShowModal(true);
   };
@@ -134,6 +144,16 @@ function Assets() {
               setFilters((prev) => ({ ...prev, search: e.target.value }))
             }
           />
+          <input
+            type="text"
+            className="form-input"
+            placeholder="Filter by Tag..."
+            value={filters.tag || ""}
+            onChange={(e) =>
+              setFilters((prev) => ({ ...prev, tag: e.target.value }))
+            }
+            style={{ maxWidth: "150px" }}
+          />
           <select
             className="form-select"
             value={filters.type}
@@ -163,7 +183,7 @@ function Assets() {
             className="btn btn-primary"
             onClick={() => {
               setEditingAsset(null);
-              setFormData({ name: "", type: "domain" });
+              setFormData({ name: "", type: "domain", tagsInput: "" });
               setShowModal(true);
             }}
           >
@@ -216,6 +236,28 @@ function Assets() {
                           {getTypeIcon(asset.type)}
                           <span className="font-medium">{asset.name}</span>
                         </div>
+                        {asset.tags && asset.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-1" style={{ paddingLeft: "24px" }}>
+                            {asset.tags.map((tag, idx) => (
+                              <span
+                                key={idx}
+                                className="badge badge-secondary"
+                                style={{
+                                  fontSize: "0.7rem",
+                                  padding: "2px 6px",
+                                  cursor: "pointer",
+                                  backgroundColor: "var(--bg-card)",
+                                  border: "1px solid var(--border-color)",
+                                  color: "var(--text-muted)",
+                                }}
+                                onClick={() => setFilters((prev) => ({ ...prev, tag }))}
+                                title={`Filter by ${tag}`}
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td>
                         <span className={`badge badge-primary`}>
@@ -331,6 +373,18 @@ function Assets() {
                     <option value="ip">IP Address</option>
                     <option value="service">Service/URL</option>
                   </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Tags (comma-separated)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="e.g., production, web, internal"
+                    value={formData.tagsInput || ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, tagsInput: e.target.value }))
+                    }
+                  />
                 </div>
                 {editingAsset && (
                   <div className="form-group">

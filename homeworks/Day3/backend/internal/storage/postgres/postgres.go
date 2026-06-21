@@ -9,7 +9,7 @@ import (
 	"mini-asm/internal/model"
 	"mini-asm/internal/storage"
 
-	_ "github.com/lib/pq" // PostgreSQL driver
+	"github.com/lib/pq" // PostgreSQL driver
 )
 
 // PostgresStorage implements the Storage interface using PostgreSQL
@@ -51,8 +51,8 @@ func (p *PostgresStorage) DB() *sql.DB {
 // Create inserts a new asset into the database
 func (p *PostgresStorage) Create(asset *model.Asset) error {
 	query := `
-		INSERT INTO assets (id, name, type, status, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		INSERT INTO assets (id, name, type, status, tags, created_at, updated_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 	`
 
 	_, err := p.db.Exec(
@@ -61,6 +61,7 @@ func (p *PostgresStorage) Create(asset *model.Asset) error {
 		asset.Name,
 		asset.Type,
 		asset.Status,
+		pq.Array(asset.Tags),
 		asset.CreatedAt,
 		asset.UpdatedAt,
 	)
@@ -101,6 +102,7 @@ func (p *PostgresStorage) GetAll(params storage.QueryParams) (*storage.Paginated
 			&asset.Name,
 			&asset.Type,
 			&asset.Status,
+			pq.Array(&asset.Tags),
 			&asset.CreatedAt,
 			&asset.UpdatedAt,
 		)
@@ -152,7 +154,7 @@ func (p *PostgresStorage) Count(params storage.QueryParams) (int64, error) {
 // buildQuery constructs the SELECT query with filters
 func (p *PostgresStorage) buildQuery(params storage.QueryParams) (string, []interface{}) {
 	query := `
-		SELECT id, name, type, status, created_at, updated_at
+		SELECT id, name, type, status, tags, created_at, updated_at
 		FROM assets
 		WHERE 1=1
 	`
@@ -178,6 +180,13 @@ func (p *PostgresStorage) buildQuery(params storage.QueryParams) (string, []inte
 	if params.Search != "" {
 		query += fmt.Sprintf(" AND name ILIKE $%d", argCount)
 		args = append(args, "%"+params.Search+"%")
+		argCount++
+	}
+
+	// Filter by Tag
+	if params.Tag != "" {
+		query += fmt.Sprintf(" AND tags @> ARRAY[$%d]::TEXT[]", argCount)
+		args = append(args, params.Tag)
 		argCount++
 	}
 
@@ -207,6 +216,12 @@ func (p *PostgresStorage) buildCountQuery(params storage.QueryParams) (string, [
 	if params.Search != "" {
 		query += fmt.Sprintf(" AND name ILIKE $%d", argCount)
 		args = append(args, "%"+params.Search+"%")
+		argCount++
+	}
+
+	if params.Tag != "" {
+		query += fmt.Sprintf(" AND tags @> ARRAY[$%d]::TEXT[]", argCount)
+		args = append(args, params.Tag)
 		argCount++
 	}
 
@@ -247,7 +262,7 @@ func (p *PostgresStorage) buildOrderBy(sortBy, sortOrder string) string {
 // GetByID retrieves a single asset by its ID
 func (p *PostgresStorage) GetByID(id string) (*model.Asset, error) {
 	query := `
-		SELECT id, name, type, status, created_at, updated_at
+		SELECT id, name, type, status, tags, created_at, updated_at
 		FROM assets
 		WHERE id = $1
 	`
@@ -258,6 +273,7 @@ func (p *PostgresStorage) GetByID(id string) (*model.Asset, error) {
 		&asset.Name,
 		&asset.Type,
 		&asset.Status,
+		pq.Array(&asset.Tags),
 		&asset.CreatedAt,
 		&asset.UpdatedAt,
 	)
@@ -276,8 +292,8 @@ func (p *PostgresStorage) GetByID(id string) (*model.Asset, error) {
 func (p *PostgresStorage) Update(id string, asset *model.Asset) error {
 	query := `
 		UPDATE assets
-		SET name = $1, type = $2, status = $3, updated_at = $4
-		WHERE id = $5
+		SET name = $1, type = $2, status = $3, tags = $4, updated_at = $5
+		WHERE id = $6
 	`
 
 	result, err := p.db.Exec(
@@ -285,6 +301,7 @@ func (p *PostgresStorage) Update(id string, asset *model.Asset) error {
 		asset.Name,
 		asset.Type,
 		asset.Status,
+		pq.Array(asset.Tags),
 		asset.UpdatedAt,
 		id,
 	)
@@ -885,8 +902,8 @@ func (p *PostgresStorage) BatchCreate(assets []*model.Asset) error {
 	defer tx.Rollback()
 
 	query := `
-		INSERT INTO assets (id, name, type, status, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		INSERT INTO assets (id, name, type, status, tags, created_at, updated_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 	`
 	stmt, err := tx.Prepare(query)
 	if err != nil {
@@ -900,6 +917,7 @@ func (p *PostgresStorage) BatchCreate(assets []*model.Asset) error {
 			asset.Name,
 			asset.Type,
 			asset.Status,
+			pq.Array(asset.Tags),
 			asset.CreatedAt,
 			asset.UpdatedAt,
 		)

@@ -54,6 +54,18 @@ func (m *MemoryStorage) GetAll(params storage.QueryParams) (*storage.PaginatedRe
 		if params.Search != "" && !strings.Contains(strings.ToLower(asset.Name), strings.ToLower(params.Search)) {
 			continue
 		}
+		if params.Tag != "" {
+			found := false
+			for _, t := range asset.Tags {
+				if t == params.Tag {
+					found = true
+					break
+				}
+			}
+			if !found {
+				continue
+			}
+		}
 		filtered = append(filtered, asset)
 	}
 

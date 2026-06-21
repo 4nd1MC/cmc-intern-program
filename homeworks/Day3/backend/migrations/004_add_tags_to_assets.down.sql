@@ -1,0 +1,2 @@
+DROP INDEX IF EXISTS idx_assets_tags;
+ALTER TABLE assets DROP COLUMN IF EXISTS tags;

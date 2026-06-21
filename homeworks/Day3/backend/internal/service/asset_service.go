@@ -27,7 +27,7 @@ func NewAssetService(storage storage.Storage) *AssetService {
 
 // CreateAsset creates a new asset with validation
 // Returns the created asset or an error
-func (s *AssetService) CreateAsset(name, assetType string) (*model.Asset, error) {
+func (s *AssetService) CreateAsset(name, assetType string, tags []string) (*model.Asset, error) {
 	// Validation using validator package
 	if err := s.validator.ValidateCreate(name, assetType); err != nil {
 		return nil, err
@@ -39,6 +39,7 @@ func (s *AssetService) CreateAsset(name, assetType string) (*model.Asset, error)
 		Name:      name,
 		Type:      assetType,
 		Status:    model.StatusActive, // Default status
+		Tags:      tags,
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}
@@ -113,7 +114,7 @@ func (s *AssetService) GetAssetByID(id string) (*model.Asset, error) {
 
 // UpdateAsset updates an existing asset
 // Only updates provided fields (partial update)
-func (s *AssetService) UpdateAsset(id string, name, assetType, status string) (*model.Asset, error) {
+func (s *AssetService) UpdateAsset(id string, name, assetType, status string, tags []string) (*model.Asset, error) {
 	// Validate ID
 	if id == "" {
 		return nil, model.ErrInvalidInput
@@ -139,6 +140,10 @@ func (s *AssetService) UpdateAsset(id string, name, assetType, status string) (*
 
 	if status != "" {
 		existing.Status = status
+	}
+
+	if tags != nil {
+		existing.Tags = tags
 	}
 
 	// Validate updates
@@ -189,6 +194,7 @@ func (s *AssetService) BatchCreateAsset(inputs []model.CreateAssetInput) ([]*mod
 			Name:      input.Name,
 			Type:      input.Type,
 			Status:    status,
+			Tags:      input.Tags,
 			CreatedAt: time.Now(),
 			UpdatedAt: time.Now(),
 		}

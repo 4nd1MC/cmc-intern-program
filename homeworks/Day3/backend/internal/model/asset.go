@@ -9,6 +9,7 @@ type Asset struct {
 	Name      string    `json:"name"`       // e.g., "example.com", "192.168.1.1"
 	Type      string    `json:"type"`       // domain, ip, or service
 	Status    string    `json:"status"`     // active or inactive
+	Tags      []string  `json:"tags"`       // tags or groups
 	CreatedAt time.Time `json:"created_at"` // Auto-set on creation
 	UpdatedAt time.Time `json:"updated_at"` // Auto-updated
 }
@@ -38,9 +39,10 @@ func IsValidStatus(s string) bool {
 
 // CreateAssetInput represents input data for creating an asset.
 type CreateAssetInput struct {
-	Name   string `json:"name"`
-	Type   string `json:"type"`
-	Status string `json:"status,omitempty"`
+	Name   string   `json:"name"`
+	Type   string   `json:"type"`
+	Status string   `json:"status,omitempty"`
+	Tags   []string `json:"tags,omitempty"`
 }
 
 // AssetStats represents statistics about assets.

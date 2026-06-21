@@ -12,6 +12,7 @@ type QueryParams struct {
 	Type   string
 	Status string
 	Search string
+	Tag    string
 
 	// Sorting
 	SortBy    string

@@ -24,15 +24,17 @@ func NewAssetHandler(service *service.AssetService) *AssetHandler {
 
 // CreateAssetRequest represents the request body for creating an asset
 type CreateAssetRequest struct {
-	Name string `json:"name"`
-	Type string `json:"type"`
+	Name string   `json:"name"`
+	Type string   `json:"type"`
+	Tags []string `json:"tags,omitempty"`
 }
 
 // UpdateAssetRequest represents the request body for updating an asset
 type UpdateAssetRequest struct {
-	Name   string `json:"name,omitempty"`
-	Type   string `json:"type,omitempty"`
-	Status string `json:"status,omitempty"`
+	Name   string   `json:"name,omitempty"`
+	Type   string   `json:"type,omitempty"`
+	Status string   `json:"status,omitempty"`
+	Tags   []string `json:"tags,omitempty"`
 }
 
 // ErrorResponse represents an error response
@@ -48,7 +50,7 @@ func (h *AssetHandler) CreateAsset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	asset, err := h.service.CreateAsset(req.Name, req.Type)
+	asset, err := h.service.CreateAsset(req.Name, req.Type, req.Tags)
 	if err != nil {
 		status := mapErrorToStatus(err)
 		respondJSON(w, status, ErrorResponse{Error: err.Error()})
@@ -59,7 +61,7 @@ func (h *AssetHandler) CreateAsset(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListAssets handles GET /assets with query parameters
-// Supports: ?page=1&page_size=20&type=domain&status=active&search=example&sort_by=name&sort_order=asc
+// Supports: ?page=1&page_size=20&type=domain&status=active&search=example&sort_by=name&sort_order=asc&tag=name
 func (h *AssetHandler) ListAssets(w http.ResponseWriter, r *http.Request) {
 	// Parse query parameters
 	params := storage.QueryParams{
@@ -68,6 +70,7 @@ func (h *AssetHandler) ListAssets(w http.ResponseWriter, r *http.Request) {
 		Type:      r.URL.Query().Get("type"),
 		Status:    r.URL.Query().Get("status"),
 		Search:    r.URL.Query().Get("search"),
+		Tag:       r.URL.Query().Get("tag"),
 		SortBy:    r.URL.Query().Get("sort_by"),
 		SortOrder: r.URL.Query().Get("sort_order"),
 	}
@@ -106,7 +109,7 @@ func (h *AssetHandler) UpdateAsset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	asset, err := h.service.UpdateAsset(id, req.Name, req.Type, req.Status)
+	asset, err := h.service.UpdateAsset(id, req.Name, req.Type, req.Status, req.Tags)
 	if err != nil {
 		status := mapErrorToStatus(err)
 		respondJSON(w, status, ErrorResponse{Error: err.Error()})
@@ -146,6 +149,7 @@ func (h *AssetHandler) CountAssets(w http.ResponseWriter, r *http.Request) {
 		Type:   r.URL.Query().Get("type"),
 		Status: r.URL.Query().Get("status"),
 		Search: r.URL.Query().Get("search"),
+		Tag:    r.URL.Query().Get("tag"),
 	}
 	count, err := h.service.Count(params)
 	if err != nil {
@@ -159,6 +163,7 @@ func (h *AssetHandler) CountAssets(w http.ResponseWriter, r *http.Request) {
 			"type":   params.Type,
 			"status": params.Status,
 			"search": params.Search,
+			"tag":    params.Tag,
 		},
 	})
 }
