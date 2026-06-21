@@ -1,6 +1,5 @@
 # Hướng Dẫn Khởi Chạy & Kiểm Thử - Homework Day 3
-Thư mục này chứa toàn bộ mã nguồn của Bài tập Day 3 bao gồm Backend (Go API), Frontend (React + Vite Dashboard), Database Migrations và cấu hình Docker.
----
+
 ## 📂 Cấu trúc thư mục
 *   `backend/`: Mã nguồn Go API Server, các thuật toán Quét (DNS, WHOIS, Subdomain, IP, Port, SSL, Tech) và Unit Tests.
 *   `frontend/`: Mã nguồn giao diện dashboard React + Vite hiển thị thông số và điều khiển quét tài sản.
