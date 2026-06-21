@@ -87,3 +87,6 @@ docker compose up --build -d
 * **Frontend**: `http://localhost:3000`
 * **Backend API**: `http://localhost:8080`
 * **Database (Postgres)**: `localhost:7432`
+
+### Link hình ảnh 
+https://plane.thangluu.org/csu-talent-2026/projects/a6d79656-dda1-4e4a-8c5b-e9a584f04f43/pages/890e7a64-b046-49cd-b204-a0f8ba3c832c/
