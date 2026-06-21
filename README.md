@@ -1,4 +1,4 @@
-#External Attack Surface Management (EASM) System
+External Attack Surface Management (EASM) System
 Triển khai hệ thống Quản lý Bề mặt Tấn công bên ngoài (EASM).
 ---
 ## Hướng dẫn xem Bài tập về nhà (Homework)
