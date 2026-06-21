@@ -1,0 +1,33 @@
+name: Go CI/CD
+
+on:
+  push:
+    branches: [ main, homework-final ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+          cache-dependency-path: homeworks/Day3/backend/go.sum
+
+      - name: Install dependencies
+        run: |
+          cd homeworks/Day3/backend
+          go mod download
+
+      - name: Run tests
+        run: |
+          cd homeworks/Day3/backend
+          go test -v ./...
